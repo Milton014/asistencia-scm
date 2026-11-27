@@ -7,3 +7,13 @@ dist/
 .env
 *.log
 qa/
+.ruff_cache/
+.coverage
+coverage.xml
+coverage.json
+htmlcov/
+test-results/
+*.db
+*.db-wal
+*.db-shm
+*.zip

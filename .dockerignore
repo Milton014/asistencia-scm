@@ -6,3 +6,10 @@ qa
 __pycache__
 .pytest_cache
 *.log
+.ruff_cache
+.coverage
+coverage.*
+test-results
+.env
+*.db
+*.zip

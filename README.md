@@ -1,148 +1,180 @@
-# SCM · Sistema de asistencia
+# SCM · Asistencia multiusuario
 
-Aplicación completa en **Python + FastAPI**, con interfaz web en español y base de datos **SQLite**. Frontend y backend se ejecutan juntos: no requiere Node, servicios externos ni una base de datos por separado.
+Sistema integrado en **Python y FastAPI**, con interfaz web en español y SQLite. Registra asistencia por DNI, presentes, tardanzas y ausentes; administra alumnos, docentes, cursos, horarios y cuentas; genera informes individuales y generales. Versión **4.0.0**.
 
-## Inicio rápido en Windows
+## Inicio en Windows
 
-1. Instalá **Python 3.10 o superior** y activá la opción **Add Python to PATH**.
+1. Instalá Python 3.10 o superior, con **Add Python to PATH**.
 2. Extraé el ZIP completo en una carpeta.
-3. Hacé doble clic en **`iniciar.bat`**. La primera ejecución crea un entorno virtual y descarga las dependencias.
-4. Abrí **http://127.0.0.1:8000** en tu navegador.
-5. Creá tu cuenta administradora. La contraseña debe tener al menos 10 caracteres.
+3. Hacé doble clic en `iniciar.bat`. Desde PowerShell en Visual Studio Code, dentro de esa carpeta, ejecutá `.\iniciar.bat`.
+4. Abrí <http://127.0.0.1:8000>.
+5. En una instalación vacía, creá la primera cuenta administradora. Si actualizaste una instalación anterior, ingresá con tu cuenta habitual.
 
-Mantené abierta la ventana del servidor. Para detenerlo, presioná **Ctrl+C**. Para volver a usarlo, ejecutá `iniciar.bat` otra vez; los datos se conservan. La instalación inicial requiere internet; el uso cotidiano es local.
+La primera ejecución descarga dependencias. Mantené abierta la terminal; Ctrl+C detiene el servidor. Los datos permanecen en `data/asistencia.db`.
 
-### Instalación manual
-
-Desde la carpeta del proyecto:
+Instalación manual en PowerShell:
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-En Linux/macOS, usá `python3` para crear el entorno y `.venv/bin/python` en los comandos siguientes. También se puede iniciar con `python main.py` en un entorno que ya tenga las dependencias instaladas.
+En Linux/macOS usá `python3 -m venv .venv` y `.venv/bin/python` en los siguientes comandos. Node no es necesario para ejecutar la aplicación.
 
-## Cómo usarlo
+## Usuarios y permisos
 
-1. **Alumnos:** agregá nombre, apellido y DNI. Se puede editar o archivar un alumno sin perder su historial.
-2. **Materias:** creá una materia y abrí **Inscripciones** para elegir sus alumnos.
-3. **Asistencia:** seleccioná la materia y pulsá **Nueva jornada**. Indicá fecha, hora de inicio y tolerancia.
-4. Ingresá el **DNI** y elegí Automático, Presente, Tarde o Ausente. La opción desplegable permite indicar hora de llegada y observación.
-5. Al terminar, pulsá **Cerrar jornada**. Los alumnos pendientes quedan ausentes. Se muestra una confirmación con la cantidad afectada.
-6. **Informes:** seleccioná un alumno y, opcionalmente, materia y fechas. Consultá el detalle, descargá **CSV** o usá **Imprimir / PDF** y elegí “Guardar como PDF” en el navegador.
+| Operación | Administrador | Docente |
+|---|---|---|
+| Crear y editar alumnos, docentes, cursos e inscripciones | Sí | No |
+| Administrar horarios y límite de faltas | Sí | No |
+| Crear, desactivar y restablecer cuentas | Sí | No |
+| Registrar y corregir asistencia | Todos los cursos | Cursos asignados |
+| Consultar informes y exportar CSV | Toda la institución | Cursos asignados |
+| Cambiar su propia contraseña | Sí | Sí |
 
-### Reglas de asistencia
+Cada docente requiere una ficha y una cuenta asociada. Una ficha admite una cuenta. Los permisos se verifican en el servidor en cada solicitud, incluida la exportación. Siempre debe permanecer un administrador activo. Desactivar una cuenta o archivar su docente impide el acceso; modificar permisos o contraseña revoca sus sesiones.
 
-- El DNI admite **7 u 8 dígitos**. Se normalizan puntos y espacios. No se admiten DNI repetidos.
-- Hay **una jornada por materia y fecha**. No se pueden abrir jornadas futuras ni materias sin alumnos activos inscriptos.
-- La lista de alumnos se fija al abrir la jornada. Las inscripciones y bajas posteriores afectan las próximas jornadas, sin modificar el historial.
-- **Pendiente** significa “todavía no registrado”; no se cuenta como ausente hasta marcarlo o cerrar la jornada.
-- No se permite registrar dos veces al mismo alumno en una jornada. Para cambiar un estado, se usa **Corregir**.
-- En modo automático, hasta la hora de inicio **más** la tolerancia, inclusive, se registra Presente. Después se registra Tarde. Ejemplo: inicio 08:00, tolerancia 15 minutos; 08:15 es Presente y 08:16 es Tarde.
-- Las horas se registran con precisión de minutos. Para jornadas de hoy se toma la hora del servidor de Argentina (**UTC−3**); se puede ingresar otra hora. Para una fecha anterior hay que indicar la hora o elegir un estado manual.
-- Una corrección de una jornada cerrada requiere un motivo. El historial conserva el estado anterior, el nuevo estado, el responsable, el motivo y la fecha de cambio.
-- **Porcentaje de asistencia = (presentes + tardanzas) / (presentes + tardanzas + ausentes) × 100**. Los pendientes se excluyen. Sin estados registrados se muestra “—”, no 0 %. Las tardanzas cuentan como asistencia y se detallan separadas.
+## Preparación y uso cotidiano
 
-## Datos de demostración opcionales
+1. En **Alumnos**, cargá nombre, apellido y DNI. Se normalizan puntos y espacios; se admiten 7 u 8 dígitos sin duplicados.
+2. En **Docentes**, cargá las fichas. En **Usuarios**, creá las cuentas y asociá cada cuenta docente con su ficha.
+3. En **Cursos**, creá el curso, elegí docente y límite de faltas. Abrí **Inscripciones** para seleccionar alumnos.
+4. En **Horarios**, indicá día, inicio, fin y tolerancia. Se admite un horario por curso y día, sin superposiciones activas para el mismo docente.
+5. En **Asistencia**, elegí curso y abrí una jornada. El horario del día completa inicio y tolerancia; podés ajustarlos para una clase excepcional.
+6. Ingresá el **DNI** y elegí Automático, Presente, Tarde o Ausente. Podés indicar hora de llegada y observación.
+7. Al terminar, **Cerrar jornada** transforma pendientes en ausentes, previa confirmación. Una corrección posterior requiere motivo y conserva historial del responsable, fecha y estados.
+8. En **Informes**, consultá el resumen general o el detalle por alumno. Filtrá por curso y fechas, exportá CSV o usá **Imprimir / PDF**.
 
-El sistema real comienza vacío. Para probar con 12 alumnos ficticios, 2 materias y 3 jornadas, después de instalar las dependencias:
+Archivar conserva el historial. Las inscripciones se fijan al abrir la jornada: cambios posteriores afectan las próximas clases. Se admite una jornada por curso y fecha, sin fechas futuras y con alumnos activos inscriptos. Los horarios no abren ni cierran jornadas automáticamente.
+
+## Límite de faltas del 25 %
+
+Cada curso comienza con **25 %**, configurable entre 0 y 100. El cálculo es por alumno y curso:
+
+**Porcentaje de faltas = ausencias en jornadas cerradas / jornadas cerradas que incluyen al alumno × 100.**
+
+- Sin jornadas cerradas: **Sin jornadas cerradas**.
+- Desde el 80 % del límite, sin alcanzarlo: **Cerca del límite**. Para un límite del 25 %, comienza en 20 % de faltas.
+- Exactamente 25 %: **En el límite**. Ejemplo: 1 falta en 4 clases.
+- Más de 25 %: **Límite superado**. Ejemplo: 2 faltas en 4 clases.
+- Las tardanzas no suman faltas. Las jornadas abiertas y pendientes no integran este cálculo.
+
+La situación usa el historial completo del curso, aunque el informe tenga un filtro de fechas. Se compara sin redondear para decidir el estado. La alerta no modifica inscripciones ni aplica sanciones automáticas. Para un nuevo ciclo lectivo, creá un curso separado.
+
+El **porcentaje de asistencia** del período es otro indicador: `(presentes + tardanzas) / (presentes + tardanzas + ausentes) × 100`. Incluye estados ya registrados en jornadas abiertas, excluye pendientes y muestra “—” cuando no hay registros.
+
+En modo automático, inicio más tolerancia es inclusivo: con inicio 08:00 y tolerancia 15 minutos, 08:15 es presente y 08:16 es tarde. Las horas tienen precisión de minutos y usan Argentina UTC−3. En fechas anteriores, indicá una hora o elegí un estado manual.
+
+## Actualizar desde la versión original
+
+1. Creá un respaldo y detené el servidor.
+2. Actualizá el código conservando `data/asistencia.db`.
+3. Instalá `requirements.txt` e iniciá de nuevo.
+
+SCM migra la base a la versión 4 y crea una copia `data/asistencia.pre-v4-FECHA.db` antes de modificarla. Conserva alumnos, cursos, inscripciones, asistencias, historial y contraseña de la cuenta anterior, que pasa a tener rol administrador. Los cursos existentes reciben 25 % y quedan sin docente asignado hasta que lo configures.
+
+## Demostración opcional
+
+La demo está separada de los datos reales y contiene 12 alumnos ficticios, 2 docentes, 2 cursos, horarios, 3 cuentas y 5 jornadas de ejemplo.
 
 ```powershell
-.venv\Scripts\python.exe manage.py demo --database data/demo.db
-$env:SCM_DATABASE = "data/demo.db"
-.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe manage.py demo --database data/demo-v4.db
+$env:SCM_DATABASE = "data/demo-v4.db"
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Acceso **solo para esta demo**: usuario `docente`, contraseña `demo-asistencia-2026`.
+| Cuenta de demostración | Contraseña | Rol |
+|---|---|---|
+| `admin` | `demo-asistencia-2026` | Administrador |
+| `docente1` | `demo-docente-2026` | Docente del primer curso |
+| `docente2` | `demo-docente-2026` | Docente del segundo curso |
 
-La carga de ejemplo se niega a modificar una base que ya contenga usuarios o alumnos. Para volver al sistema real, detené el servidor y ejecutá `Remove-Item Env:SCM_DATABASE` en PowerShell antes de reiniciarlo, o abrí una terminal nueva. La base de demostración está separada de los datos reales.
+La demo se niega a modificar una base que ya contiene datos. Para volver a la instalación real, detené el servidor y abrí una terminal nueva o ejecutá `Remove-Item Env:SCM_DATABASE` antes de reiniciar. Estas credenciales solo existen en la demo.
 
-## Base de datos y copias de seguridad
-
-Los datos reales se guardan en **`data/asistencia.db`**. La carpeta se crea automáticamente. No está incluida en el ZIP de distribución. No borres esa carpeta al actualizar el código.
-
-Crear una copia consistente, incluso con el servidor en ejecución:
+## Copias y recuperación
 
 ```powershell
-.venv\Scripts\python.exe manage.py backup --output data/respaldo.db
+.\.venv\Scripts\python.exe manage.py backup --output data/respaldo.db
+.\.venv\Scripts\python.exe manage.py reset-password --username TU_USUARIO
 ```
 
-Para restaurar: detené el servidor, guardá una copia de la base actual, reemplazá `data/asistencia.db` por el respaldo y volvé a iniciar. Con SQLite en modo WAL no copies manualmente solo el archivo principal mientras el servidor esté activo: usá el comando de backup.
+El respaldo usa la API de SQLite y es consistente incluso con el servidor activo. No sobrescribe destinos existentes. Para restaurarlo, detené el servidor, resguardá la base actual y reemplazá `data/asistencia.db` por la copia. No copies solo el archivo principal mientras el servidor está activo, porque SQLite usa WAL.
 
-Si olvidaste la contraseña, en la computadora que aloja el sistema:
+La recuperación solicita la contraseña sin mostrarla, afecta únicamente la cuenta elegida y cierra sus sesiones. Ambos comandos admiten `--database`.
 
-```powershell
-.venv\Scripts\python.exe manage.py reset-password
-```
-
-El comando solicita y confirma la contraseña sin mostrarla. Cierra las sesiones existentes. Admite `--database` para elegir otra base.
-
-## Arquitectura
+## Organización del código
 
 ```text
-main.py                 Entrada FastAPI y compatibilidad del ejercicio original
-app/api.py              API, autenticación, reglas y entrega del frontend
-app/database.py         Esquema SQLite y transacciones
-app/schemas.py          Validaciones de entrada
-app/security.py         Hash de contraseñas y tokens
-static/index.html       Interfaz web
-static/styles.css       Diseño responsive e impresión
-static/app.js           Integración con la API
-tests/test_main.py      Pruebas originales del ZIP
-tests/test_api.py       Pruebas de la aplicación integrada
-manage.py               Demo, backup y recuperación de contraseña
-iniciar.bat             Inicio sencillo para Windows
-Dockerfile/compose.yaml Despliegue opcional con Docker
+main.py               Entrada web y funciones originales del ejercicio
+app/factory.py        Composición FastAPI, errores y cabeceras
+app/config.py         Configuración común y hora Argentina
+app/database.py       Esquema, migración, backup previo y transacciones
+app/dependencies.py   Sesiones, roles y alcance por curso
+app/schemas.py        Validación de entradas
+app/security.py       Contraseñas y tokens
+app/routes/           Autenticación, cuentas, catálogo, horarios e informes
+app/services/         Reglas de asistencia, horarios, faltas y reportes
+app/management.py     Demo, respaldo y recuperación de contraseña
+app/cli.py            Comandos de administración local
+static/               HTML, CSS y JavaScript integrados con la API
+tests/                Pruebas unitarias, integración y migración
+.github/workflows/    Pipeline de pruebas y estilo
+docs/                 Informe técnico de la entrega
 ```
 
-Se conservan `registrar_asistencia`, `obtener_reporte_estadistico` y las pruebas del ZIP para compatibilidad con el ejercicio. Esas funciones antiguas siguen siendo una demostración en memoria; **toda la aplicación web utiliza SQLite**. El proyecto entregado parte del ZIP, sin reutilizar su repositorio Git, cachés ni archivos compilados.
-
-El enlace a Moodle aportado como referencia no era accesible. Esta aplicación es independiente: no sincroniza usuarios ni asistencia con Moodle.
+Las funciones originales de `main.py` se conservan por compatibilidad con el ejercicio. La aplicación web usa SQLite; no utiliza el historial en memoria de esas funciones.
 
 ## API
 
-Documentación interactiva: **http://127.0.0.1:8000/docs**. Iniciá sesión desde la interfaz en el mismo navegador para probar las operaciones protegidas.
+La documentación interactiva está en <http://127.0.0.1:8000/docs>. Iniciá sesión desde la interfaz en ese mismo navegador para probar operaciones protegidas.
 
-| Operación | Endpoint |
+| Área | Rutas principales |
 |---|---|
-| Estado y primera cuenta | `GET /api/auth/status`, `POST /api/auth/setup` |
-| Ingreso / salida / usuario | `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` |
-| Alumnos | `GET/POST /api/students`, `PUT /api/students/{id}` |
-| Materias | `GET/POST /api/courses`, `PUT /api/courses/{id}` |
-| Inscripciones | `PUT /api/courses/{id}/enrollments` |
+| Acceso | `/api/auth/status`, `/api/auth/setup`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`, `/api/auth/password` |
+| Cuentas | `GET/POST /api/users`, `PUT /api/users/{id}` |
+| Alumnos y docentes | `GET/POST /api/students`, `GET/POST /api/teachers`, `PUT` por ID |
+| Cursos e inscripciones | `/api/courses`, `/api/courses/{id}/enrollments` |
+| Horarios | `GET/POST /api/schedules`, `PUT /api/schedules/{id}` |
 | Jornadas | `GET/POST /api/sessions`, `GET /api/sessions/{id}` |
-| Asistencia por DNI | `POST /api/sessions/{id}/attendance` |
-| Cierre de jornada | `POST /api/sessions/{id}/close` |
-| Corrección / historial | `PATCH /api/attendance/{id}`, `GET /api/attendance/{id}/history` |
-| Informe individual | `GET /api/reports/students/{id}` |
-| Exportación CSV | `GET /api/reports/students/{id}/csv` |
-| Estado del servicio | `GET /api/health` |
+| Registro y cierre | `POST /api/sessions/{id}/attendance`, `POST /api/sessions/{id}/close` |
+| Correcciones e historial | `PATCH /api/attendance/{id}`, `GET /api/attendance/{id}/history` |
+| Informes generales | `GET /api/reports/overview`, `GET /api/reports/overview/csv` |
+| Informes individuales | `GET /api/reports/students/{id}`, `GET /api/reports/students/{id}/csv` |
 
-Los informes admiten `from_date=AAAA-MM-DD`, `to_date=AAAA-MM-DD` y `course_id`. Devuelven 422 ante datos inválidos, 404 ante registros inexistentes y 409 ante duplicados o conflictos.
+Los informes admiten `course_id`, `from_date` y `to_date` en formato `AAAA-MM-DD`. Los errores usan estados 401, 403, 404, 409 y 422 con mensajes en español. `/api/health` informa versión y conectividad con SQLite.
 
-## Acceso y despliegue
-
-La aplicación tiene una cuenta administradora creada durante el primer inicio. Las contraseñas se guardan con scrypt; las sesiones duran 12 horas, usan cookies HttpOnly/SameSite=Strict y sus tokens se almacenan hasheados. Las escrituras entre sitios se rechazan. El ingreso se limita a 10 intentos fallidos por dirección de cliente en 15 minutos. El CSV neutraliza fórmulas provenientes de campos de texto.
-
-El iniciador escucha solo en `127.0.0.1`. Para instalar en una institución, usá un servidor Python con almacenamiento persistente, configurá HTTPS mediante un proxy y establecé `SCM_SECURE_COOKIE=1`. Creá la cuenta antes de habilitar el acceso a la red. `SCM_DATABASE` permite cambiar la ubicación de SQLite. Es una instalación de un solo servidor; los permisos, HTTPS y backups del servidor son parte de su despliegue.
-
-También se incluye una alternativa con Docker:
-
-```text
-docker compose up --build -d
-```
-
-El volumen `asistencia_data` conserva los registros. Esta configuración también publica el puerto solo en la computadora local. El archivo Docker se proporciona como alternativa; la validación de esta entrega se realizó ejecutando Python directamente.
-
-## Verificación
+## Pruebas y PEP 8
 
 ```powershell
-.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q --cov=app --cov-report=term-missing
+.\.venv\Scripts\python.exe -m ruff check app tests main.py manage.py
+.\.venv\Scripts\python.exe -m ruff format --check app tests main.py manage.py
 ```
 
-Las pruebas incluyen autenticación, DNI, duplicados concurrentes, tardanza en el límite de tolerancia, cierre de jornada, correcciones e historial, inscripciones, alumnos archivados, filtros, porcentajes, CSV y persistencia después de reiniciar la aplicación. Se mantienen las pruebas originales y los flujos de CI del ZIP, actualizados para instalar las dependencias y ejecutar la suite.
+La suite cubre cuentas, aislamiento entre docentes, catálogo, horarios y superposiciones, DNI, tardanza, cierre, auditoría, informes y CSV, límite del 25 %, migración, respaldo, comandos y funciones originales. Cada prueba usa una base temporal. Ruff revisa errores, imports, nombres y estilo con líneas de hasta 79 caracteres. La cobertura de código y ramas debe alcanzar al menos 85 %.
 
-Referencias de implementación: [archivos estáticos de FastAPI](https://fastapi.tiangolo.com/tutorial/static-files/), [pruebas del ciclo de vida](https://fastapi.tiangolo.com/advanced/testing-events/) y [despliegue con contenedores](https://fastapi.tiangolo.com/deployment/docker/).
+## Pipeline en GitHub
+
+[GitHub Actions](https://github.com/Milton014/asistencia-scm/actions) ejecuta `.github/workflows/ci.yml` en cada push, pull request y ejecución manual:
+
+- Instala las dependencias declaradas.
+- Comprueba Ruff, formato y sintaxis JavaScript.
+- Ejecuta toda la suite en Linux y Windows, con Python 3.10 y 3.13.
+- Publica resultados JUnit y cobertura como artefactos.
+- Marca la ejecución fallida si hay pruebas, estilo o cobertura insuficientes.
+
+Para impedir fusionar cambios con pruebas fallidas, el propietario puede configurar protección de la rama y exigir estos controles. El pipeline no despliega la aplicación.
+
+## Instalación compartida
+
+`iniciar.bat` escucha en `127.0.0.1` y permite varios usuarios desde navegadores de la misma computadora. Para una red institucional, ejecutá una única instancia en un servidor con almacenamiento persistente, habilitá una dirección de red adecuada, configurá HTTPS mediante proxy y `SCM_SECURE_COOKIE=1`. Creá la cuenta administradora antes de abrir el acceso a la red. Los clientes deben usar ese mismo servidor para compartir los datos.
+
+Las contraseñas se guardan con scrypt y sal aleatoria; las sesiones duran 12 horas, usan cookies HttpOnly/SameSite=Strict y guardan tokens hasheados. Se rechazan escrituras de origen externo, se limitan los intentos fallidos de ingreso y se neutralizan fórmulas en CSV. La base, contraseñas reales y respaldos quedan fuera de Git y del ZIP.
+
+`SCM_DATABASE` cambia la ruta de SQLite. Hay configuración opcional Docker con `docker compose up --build -d`, volumen persistente y puerto local. La entrega se valida con Python directo. SQLite es adecuado para una instalación centralizada de escala pequeña; un despliegue de mayor concurrencia requiere evaluación de carga y almacenamiento.
+
+El sistema es independiente de Moodle y no sincroniza sus registros. La IA se utilizó como apoyo al desarrollo; el funcionamiento cotidiano no requiere una API de IA.
+
+Referencias: [FastAPI](https://fastapi.tiangolo.com/), [Ruff](https://docs.astral.sh/ruff/configuration/), [GitHub Actions para Python](https://docs.github.com/en/actions/tutorials/build-and-test-code/python).
