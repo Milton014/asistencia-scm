@@ -117,12 +117,13 @@ function overviewQuery() {
   return new URLSearchParams(Object.entries(state.overviewFilters).filter(([,value]) => value)).toString();
 }
 async function loadOverview() {
+  const userId = state.user?.id;
   const key = JSON.stringify(state.overviewFilters);
   $('#overview-result').innerHTML = '<p class="inline-message">Consultando registros…</p>';
   let data;
   try { data = await api(`/reports/overview?${overviewQuery()}`); }
   catch(e) { if ($('#overview-result')) $('#overview-result').innerHTML = empty('No se pudo generar el informe',e.message,'','','chart'); throw e; }
-  if (state.page !== 'reports' || state.reportMode !== 'overview' || key !== JSON.stringify(state.overviewFilters)) return;
+  if (userId !== state.user?.id || state.page !== 'reports' || state.reportMode !== 'overview' || key !== JSON.stringify(state.overviewFilters)) return;
   state.overview = data; const s = data.summary;
   $('#overview-result').innerHTML = `<div class="stats">${[
     [s.students,'Alumnos','users',''],[s.registered,'Registros del período','check','green'],[percent(s.percentage),'Asistencia del período','chart','green'],[s.over_limit,'Límites superados','clock','red']

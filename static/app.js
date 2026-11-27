@@ -20,12 +20,13 @@ function option(value, label, selected) { return `<option value="${esc(value)}" 
 function toast(message, error = false) { clearTimeout(toastTimer); const el = $('#toast'); el.textContent = message; el.className = `toast${error ? ' error' : ''}`; el.hidden = false; toastTimer = setTimeout(() => { el.hidden = true; }, error ? 6500 : 4000); }
 
 async function api(path, options = {}) {
+  const requestingUser = state.user?.id;
   let response;
   try { response = await fetch(`/api${path}`, {credentials:'same-origin', ...options, headers:{'Content-Type':'application/json', ...options.headers}}); }
   catch { throw new Error('No se pudo conectar con el servidor. Revisá que el sistema esté en ejecución.'); }
   const data = await response.json();
   if (!response.ok) {
-    if (response.status === 401 && state.user) { state.user = null; $('#app').hidden = true; $('#auth').hidden = false; $('#modal').close(); }
+    if (response.status === 401 && state.user?.id === requestingUser && state.user) clearSession();
     throw new Error(typeof data.detail === 'string' ? data.detail : 'No se pudo completar la operación.');
   }
   return data;
@@ -75,7 +76,7 @@ function configureAuth() {
   $('[name="name"]', $('#auth-form')).required = setupRequired;
   $('#password-help').hidden = !setupRequired;
   $('#auth-title').textContent = setupRequired ? 'Empecemos por tu cuenta' : 'Qué bueno verte de nuevo';
-  $('#auth-description').textContent = setupRequired ? 'Configurá el acceso del docente para comenzar a organizar la asistencia.' : 'Ingresá a tu espacio para seguir de cerca cada clase.';
+  $('#auth-description').textContent = setupRequired ? 'Creá la cuenta administradora para organizar alumnos, docentes y cursos.' : 'Ingresá a tu espacio para seguir de cerca cada clase.';
   $('#auth-submit').textContent = setupRequired ? 'Crear mi cuenta' : 'Ingresar';
   const password = $('[name="password"]', $('#auth-form'));
   password.minLength = setupRequired ? 10 : 1;
@@ -99,8 +100,14 @@ async function enterApp() {
   $('#today').textContent = dateLabel(currentDate || localDate(), true);
   await route();
 }
+function clearSession() {
+  state.renderId++;
+  Object.assign(state, {user:null, students:[], courses:[], teachers:[], schedules:[], users:[], sessions:[], courseId:null, sessionId:null, detail:null, report:null, overview:null, reportMode:'overview', filter:'all', search:'', studentSearch:'', reportFilters:{student_id:'',course_id:'',from_date:'',to_date:''}, overviewFilters:{course_id:'',from_date:'',to_date:''}});
+  $('#page').replaceChildren();
+  $('#app').hidden = true; $('#auth').hidden = false; $('#modal').close();
+}
 async function logout() {
-  try { await send('/auth/logout', 'POST'); state.user = null; state.report = null; $('#app').hidden = true; $('#auth').hidden = false; $('#modal').close(); configureAuth(); }
+  try { await send('/auth/logout', 'POST'); clearSession(); configureAuth(); }
   catch(e) { toast(e.message, true); }
 }
 $('#logout').onclick = logout;
@@ -226,13 +233,14 @@ function renderIndividualReports() {
 }
 function reportQuery() { const params = new URLSearchParams(); for (const key of ['course_id','from_date','to_date']) if (state.reportFilters[key]) params.set(key,state.reportFilters[key]); return params.toString(); }
 async function loadReport() {
+  const userId = state.user?.id;
   state.report = null;
   $('#report-result').innerHTML = '<p class="inline-message">Consultando el informe…</p>';
   const filtersKey = JSON.stringify(state.reportFilters);
   let data;
   try { data = await api(`/reports/students/${state.reportFilters.student_id}?${reportQuery()}`); }
-  catch (e) { if (state.page === 'reports' && filtersKey === JSON.stringify(state.reportFilters)) $('#report-result').innerHTML = empty('No se pudo generar el informe', e.message, '', '', 'chart'); throw e; }
-  if (state.page !== 'reports' || filtersKey !== JSON.stringify(state.reportFilters)) return;
+  catch (e) { if ($('#report-result') && userId === state.user?.id && filtersKey === JSON.stringify(state.reportFilters)) $('#report-result').innerHTML = empty('No se pudo generar el informe', e.message, '', '', 'chart'); throw e; }
+  if (userId !== state.user?.id || state.page !== 'reports' || state.reportMode !== 'individual' || filtersKey !== JSON.stringify(state.reportFilters)) return;
   state.report = data;
   const {student,summary,rows} = data;
   $('#report-result').innerHTML = `<div class="report-info"><div class="report-person"><span class="avatar">${initials(student)}</span><div><h2>${esc(studentName(student))}</h2><p>DNI ${esc(student.dni)} · ${summary.total} jornadas en el período</p></div></div><div class="report-percentage"><span>PORCENTAJE DE ASISTENCIA</span><strong>${summary.percentage === null ? '—' : `${summary.percentage.toLocaleString('es-AR')} %`}</strong></div></div><div class="stats">${[['presente','Presentes','check','green'],['tarde','Tardanzas','clock','amber'],['ausente','Ausentes','close','red'],['pendiente','Pendientes','calendar','']].map(([key,label,symbol,color]) => `<div class="stat ${color}"><div class="stat-top">${label}<span class="stat-icon">${icon(symbol)}</span></div><strong class="stat-number">${summary[key]}</strong></div>`).join('')}</div><div class="panel"><div class="panel-heading"><div><h2>Detalle de asistencia</h2><p>${state.reportFilters.from_date ? dateLabel(state.reportFilters.from_date) : 'Desde el primer registro'} · ${state.reportFilters.to_date ? dateLabel(state.reportFilters.to_date) : 'Hasta el último registro'}</p></div><div class="report-actions"><button class="button small" data-action="download-report">${icon('download')}CSV</button><button class="button small" data-action="print-report">${icon('print')}Imprimir / PDF</button></div></div>${rows.length ? `<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Curso</th><th>Estado</th><th>Llegada</th><th>Observación</th></tr></thead><tbody>${rows.map(r => `<tr><td>${dateLabel(r.date)}</td><td>${esc(r.course_name)}</td><td>${badge(r.status)}</td><td class="mono">${esc(r.arrival_time || '—')}</td><td class="report-note-cell">${esc(r.note || '—')}</td></tr>`).join('')}</tbody></table></div>` : empty('Sin registros en este período','Probá con otras fechas o un curso diferente.','','','calendar')}</div><p class="report-note">Asistencia = (presentes + tardanzas) ÷ registros con estado × 100. Los registros pendientes (${summary.pendiente}) no se incluyen en el porcentaje. Las tardanzas cuentan como asistencia y se muestran por separado.</p>`;

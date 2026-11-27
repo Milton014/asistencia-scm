@@ -157,6 +157,8 @@ La suite cubre cuentas, aislamiento entre docentes, catálogo, horarios y superp
 
 ## Pipeline en GitHub
 
+La entrega v4 aprobó 82 pruebas y alcanzó 96,81 % de cobertura local. La [ejecución inicial verificada](https://github.com/Milton014/asistencia-scm/actions/runs/45921114089) también aprobó las cuatro combinaciones de sistema y Python.
+
 [GitHub Actions](https://github.com/Milton014/asistencia-scm/actions) ejecuta `.github/workflows/ci.yml` en cada push, pull request y ejecución manual:
 
 - Instala las dependencias declaradas.
@@ -176,5 +178,9 @@ Las contraseñas se guardan con scrypt y sal aleatoria; las sesiones duran 12 ho
 `SCM_DATABASE` cambia la ruta de SQLite. Hay configuración opcional Docker con `docker compose up --build -d`, volumen persistente y puerto local. La entrega se valida con Python directo. SQLite es adecuado para una instalación centralizada de escala pequeña; un despliegue de mayor concurrencia requiere evaluación de carga y almacenamiento.
 
 El sistema es independiente de Moodle y no sincroniza sus registros. La IA se utilizó como apoyo al desarrollo; el funcionamiento cotidiano no requiere una API de IA.
+
+## Informe de entrega
+
+El [informe técnico en PDF](docs/Informe_tecnico_SCM_4.pdf) documenta los requisitos, arquitectura, permisos, regla del 25 %, pruebas y operación del sistema.
 
 Referencias: [FastAPI](https://fastapi.tiangolo.com/), [Ruff](https://docs.astral.sh/ruff/configuration/), [GitHub Actions para Python](https://docs.github.com/en/actions/tutorials/build-and-test-code/python).
