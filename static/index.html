@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153f36">
+  <title>SCM · Asistencia</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="m14 18 3 3 5-7"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5C8 2 4 3 2 4v15c3-1 6-1 10 1 4-2 7-2 10-1V4c-2-1-6-2-10 1v15"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3v18h17M9 16v-5m5 5V6m5 10V9"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h2m4 0h2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14v6Z"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 3H3v18h6m0-9h12m-5-5 5 5-5 5"/></symbol>
+  <symbol id="i-id" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="15" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 17a3 3 0 0 1 6 0m3-7h5m-5 4h5M8 5V3m8 2V3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6z"/></symbol>
+</svg>
+<div id="loading" class="loading-screen"><div class="brand-symbol">s<span>c</span>m</div><p>Preparando tu espacio…</p></div>
+<section id="auth" class="auth-layout" hidden>
+  <div class="auth-story">
+    <a class="brand light" href="/"><span class="brand-symbol">s<span>c</span>m</span><span>Gestión académica</span></a>
+    <div class="auth-copy"><span class="eyebrow">CADA CLASE CUENTA</span><h1>Más tiempo<br>para enseñar.</h1><p>La asistencia de tus alumnos,<br>en un solo lugar.</p><div class="auth-art" aria-hidden="true"><div class="art-orbit"></div><div class="art-card"><span class="art-check">✓</span><strong>Presente.</strong><span>Listo para aprender</span><div class="art-lines"><i></i><i></i><i></i></div></div><div class="art-dot"></div></div></div>
+    <span class="auth-footer">Simple. Organizado. Siempre a mano.</span>
+  </div>
+  <div class="auth-side"><div class="auth-form-wrap"><span class="eyebrow">BIENVENIDO A SCM</span><h2 id="auth-title">Tu espacio de asistencia</h2><p id="auth-description" class="muted">Ingresá para continuar.</p>
+    <form id="auth-form" class="stack">
+      <label id="setup-name" hidden>Tu nombre<input name="name" autocomplete="name" minlength="2" maxlength="80" placeholder="Nombre del docente"></label>
+      <label>Usuario<input name="username" autocomplete="username" required maxlength="40" placeholder="Tu usuario"></label>
+      <label>Contraseña<input name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Tu contraseña"></label>
+      <p id="password-help" class="help" hidden>Usá al menos 10 caracteres. Esta será tu cuenta administradora.</p>
+      <p id="auth-error" class="form-error" role="alert" hidden></p>
+      <button class="button primary wide" type="submit"><span id="auth-submit">Ingresar</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+    </form><p class="auth-security"><svg class="icon"><use href="#i-lock"/></svg> Acceso privado para el equipo docente</p></div>
+  </div>
+</section>
+<div id="app" class="app-layout" hidden>
+  <aside class="sidebar">
+    <a href="#attendance" class="brand"><span class="brand-symbol">s<span>c</span>m</span><span>Sistema de<br>asistencia</span></a>
+    <div class="workspace-label">ESPACIO DOCENTE</div>
+    <nav aria-label="Navegación principal">
+      <a href="#attendance" data-page="attendance"><svg class="icon"><use href="#i-grid"/></svg>Asistencia<span class="nav-dot"></span></a>
+      <a href="#students" data-page="students"><svg class="icon"><use href="#i-users"/></svg>Alumnos</a>
+      <a href="#courses" data-page="courses"><svg class="icon"><use href="#i-book"/></svg>Materias</a>
+      <a href="#reports" data-page="reports"><svg class="icon"><use href="#i-chart"/></svg>Informes</a>
+    </nav>
+    <div class="sidebar-note"><div class="note-icon"><svg class="icon"><use href="#i-check"/></svg></div><strong>Cada registro importa.</strong><p>Un seguimiento claro empieza con la asistencia de hoy.</p></div>
+    <div class="profile"><span id="profile-avatar" class="avatar">D</span><div><strong id="profile-name">Docente</strong><small>Administrador</small></div><button id="logout" class="icon-button" aria-label="Cerrar sesión" title="Cerrar sesión"><svg class="icon"><use href="#i-logout"/></svg></button></div>
+  </aside>
+  <main>
+    <header class="topbar"><div><span class="muted">Espacio docente</span><span class="breadcrumb-slash">/</span><strong id="breadcrumb">Asistencia</strong></div><span class="today"><svg class="icon"><use href="#i-calendar"/></svg><span id="today"></span><button id="mobile-logout" class="icon-button mobile-logout" aria-label="Cerrar sesión"><svg class="icon"><use href="#i-logout"/></svg></button></span></header>
+    <div id="page" class="page" aria-live="polite"></div>
+    <footer class="page-footer"><span>SCM · Gestión de asistencia</span><span><i class="connection-dot"></i> Datos guardados en tu servidor</span></footer>
+  </main>
+</div>
+<dialog id="modal"><div class="modal-header"><h2 id="modal-title"></h2><button id="modal-close" class="icon-button" aria-label="Cerrar ventana"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="modal-body"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

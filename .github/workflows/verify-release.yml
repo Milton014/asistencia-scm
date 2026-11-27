@@ -1,0 +1,26 @@
+name: Verificación de Versión y Pruebas CI
+
+on:
+  push:
+    tags:
+      - 'v*'  # Se activa al publicar cualquier tag que comience con 'v'
+
+jobs:
+  verify-code:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Validar API y compatibilidad del módulo original
+        run: |
+          python -m pytest -q
