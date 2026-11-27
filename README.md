@@ -1,6 +1,6 @@
 # SCM · Asistencia multiusuario
 
-Sistema integrado en **Python y FastAPI**, con interfaz web en español y SQLite. Registra asistencia por DNI, presentes, tardanzas y ausentes; administra alumnos, docentes, cursos, horarios y cuentas; genera informes individuales y generales. Versión **4.0.0**.
+Sistema integrado en **Python y FastAPI**, con interfaz web en español y SQLite. Registra asistencia por DNI, presentes, tardanzas y ausentes; administra alumnos, docentes, cursos, horarios y cuentas; genera informes individuales y generales. Versión **4.0.1**.
 
 ## Inicio en Windows
 

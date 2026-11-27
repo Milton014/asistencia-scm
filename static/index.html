@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#153f36">
   <title>SCM · Asistencia</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-  <link rel="stylesheet" href="/static/styles.css">
-  <script src="/static/app.js" defer></script>
-  <script src="/static/admin.js" defer></script>
+  <link rel="stylesheet" href="/static/styles.css?v=4.0.1">
+  <script src="/static/app.js?v=4.0.1" defer></script>
+  <script src="/static/admin.js?v=4.0.1" defer></script>
 </head>
 <body>
 <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -65,7 +65,7 @@
     <div class="profile"><span id="profile-avatar" class="avatar">D</span><div><strong id="profile-name">Docente</strong><small id="profile-role">Administrador</small></div><button id="logout" class="icon-button" aria-label="Cerrar sesión" title="Cerrar sesión"><svg class="icon"><use href="#i-logout"/></svg></button></div>
   </aside>
   <main>
-    <header class="topbar"><div><span class="muted">Espacio docente</span><span class="breadcrumb-slash">/</span><strong id="breadcrumb">Asistencia</strong></div><span class="today"><svg class="icon"><use href="#i-calendar"/></svg><span id="today"></span><button class="icon-button" data-action="password" aria-label="Cambiar mi contraseña" title="Cambiar mi contraseña"><svg class="icon"><use href="#i-lock"/></svg></button><button id="mobile-logout" class="icon-button mobile-logout" aria-label="Cerrar sesión"><svg class="icon"><use href="#i-logout"/></svg></button></span></header>
+    <header class="topbar"><div><span class="muted">Espacio docente</span><span class="breadcrumb-slash">/</span><strong id="breadcrumb">Asistencia</strong></div><span class="today"><svg class="icon"><use href="#i-calendar"/></svg><span id="today"></span><button class="icon-button" data-action="password" aria-label="Cambiar mi contraseña" title="Cambiar mi contraseña"><svg class="icon"><use href="#i-lock"/></svg></button><button id="mobile-logout" class="button session-logout" type="button" aria-label="Cerrar sesión"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span>Cerrar sesión</span></button></span></header>
     <div id="page" class="page" aria-live="polite"></div>
     <footer class="page-footer"><span>SCM · Gestión de asistencia</span><span><i class="connection-dot"></i> Datos guardados en tu servidor</span></footer>
   </main>

@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ARGENTINA = timezone(timedelta(hours=-3))
 COOKIE = "scm_session"
-VERSION = "4.0.0"
+VERSION = "4.0.1"
 
 
 def now() -> datetime:

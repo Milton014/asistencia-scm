@@ -1,3 +1,9 @@
+## [4.0.1] - 2026-11-26
+
+- Botón Cerrar sesión con texto visible en la barra superior, en escritorio y móvil.
+- Texto negro y estados legibles sobre fondos claros, con texto blanco en botones oscuros.
+- Archivos de interfaz versionados para evitar mostrar recursos anteriores después de actualizar.
+
 ## [4.0.0] - 2026-11-26
 
 - Cuentas individuales con roles administrador y docente y permisos por curso.
